@@ -154,6 +154,25 @@ export class SorobanAdapter implements ChainAdapter {
     this.pollTimeoutMs = options.pollTimeoutMs ?? 30_000;
     this.pollIntervalMs = options.pollIntervalMs ?? 1_000;
     this.stateReader = options.stateReader;
+
+    // Validate required config at construction time so the factory fails at
+    // boot rather than on the first RPC call (#1006).
+    if (!options.rpcServer) {
+      if (!rpcUrl) {
+        throw new AppError(
+          500,
+          'SOROBAN_RPC_URL is required when SOROBAN_ADAPTER=soroban',
+          ErrorCodes.CHAIN_UNKNOWN
+        );
+      }
+    }
+    if (!this.contractId) {
+      throw new AppError(
+        500,
+        'ESCROW_CONTRACT_ID is required when SOROBAN_ADAPTER=soroban',
+        ErrorCodes.CHAIN_UNKNOWN
+      );
+    }
   }
 
   private signer(): Keypair {
